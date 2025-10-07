@@ -1,18 +1,30 @@
-// server/utils/canvasGenerator.js
 import {createCanvas, loadImage} from "canvas"
 import path from "path"
 import {fileURLToPath} from "url"
+import {zkPhrases} from "./zkPhrases.js"
 
 const __filename = fileURLToPath( import.meta.url )
 const __dirname = path.dirname( __filename )
 
-export const createCardImage = async ( {name, archetype, phrase, themeColor = "#8e44ad"} ) => {
+// Generate random dark background color
+function getRandomDarkColor () {
+    const hue = Math.floor( Math.random() * 360 )
+    const saturation = 30 + Math.random() * 30   // 30–60%
+    const lightness = 10 + Math.random() * 20    // 10–30%
+    return `hsl(${ hue }, ${ saturation }%, ${ lightness }%)`
+}
+
+export const createCardImage = async ( {name, archetype, phrase} ) => {
     const width = 800
     const height = 400
     const canvas = createCanvas( width, height )
     const ctx = canvas.getContext( "2d" )
 
-    // Glassmorphism background
+    // Random background
+    ctx.fillStyle = getRandomDarkColor()
+    ctx.fillRect( 0, 0, width, height )
+
+    // Glassmorphism overlay
     ctx.fillStyle = "rgba(255, 255, 255, 0.1)"
     ctx.fillRect( 0, 0, width, height )
 
@@ -23,7 +35,16 @@ export const createCardImage = async ( {name, archetype, phrase, themeColor = "#
     ctx.lineWidth = 2
     ctx.strokeRect( 20, 20, width - 40, height - 40 )
 
-    // Load duck image
+    // Aztec logo top-left
+    const aztecPath = path.join( __dirname, "../assets/aztec.png" ) // rename your uploaded logo to aztec.png and place in /assets
+    try {
+        const aztecImg = await loadImage( aztecPath )
+        ctx.drawImage( aztecImg, 30, 30, 50, 50 )
+    } catch ( err ) {
+        console.warn( "⚠️ Aztec logo not found at", aztecPath )
+    }
+
+    // Duck image (bottom-right translucent)
     const duckPath = path.join( __dirname, "../assets/duck.png" )
     const duckImg = await loadImage( duckPath )
     ctx.globalAlpha = 0.15
@@ -32,25 +53,29 @@ export const createCardImage = async ( {name, archetype, phrase, themeColor = "#
 
     // Name
     ctx.font = "bold 36px Sans-serif"
-    ctx.fillStyle = themeColor
-    ctx.fillText( name, 50, 100 )
+    ctx.fillStyle = "#c4ff4d" // bright neon green
+    ctx.fillText( name, 100, 80 )
 
     // Archetype
     ctx.font = "italic 24px Sans-serif"
     ctx.fillStyle = "#fff"
-    ctx.fillText( archetype, 50, 150 )
+    ctx.fillText( archetype, 100, 120 )
 
     // Phrase
     ctx.font = "20px Sans-serif"
     ctx.fillStyle = "#ddd"
-    ctx.fillText( `"${ phrase }"`, 50, 220 )
+    ctx.fillText( `"${ phrase }"`, 100, 170 )
 
-    // Random ZK Stamp
-    const zkPhrases = ["Valid Plonk ✅", "Noir Ninja 🥷", "zk-Proven 🧠", "Privacy Maximalist"]
-    const randomPhrase = zkPhrases[Math.floor( Math.random() * zkPhrases.length )]
-    ctx.font = "bold 22px Sans-serif"
+    // zkPhrases (2 random)
+    const shuffled = zkPhrases.sort( () => 0.5 - Math.random() )
+    const selected = shuffled.slice( 0, 2 )
+
+    ctx.font = "bold 26px Sans-serif"
     ctx.fillStyle = "#00ffb3"
-    ctx.fillText( randomPhrase, 50, height - 40 )
+    ctx.fillText( selected[0], 50, height - 70 )
+    if ( selected[1] ) {
+        ctx.fillText( selected[1], 50, height - 35 )
+    }
 
     return canvas.toBuffer( "image/png" )
 }
