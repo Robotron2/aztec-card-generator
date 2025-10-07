@@ -2,13 +2,12 @@ import {createCardImage} from "../utils/canvasGenerator.js"
 
 export const generateCard = async ( req, res ) => {
     try {
-        const {name, archetype, phrase, themeColor} = req.body
+        const {name, archetype, phrase, themeColor, xUsername} = req.body
 
         if ( !name || !archetype || !phrase ) {
             return res.status( 400 ).json( {error: "Missing required fields"} )
         }
-
-        const imageBuffer = await createCardImage( {name, archetype, phrase, themeColor} )
+        const imageBuffer = await createCardImage( {name, archetype, phrase, themeColor, xUsername} )
 
         res.setHeader( "Content-Type", "image/png" )
         res.send( imageBuffer )

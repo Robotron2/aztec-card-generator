@@ -20,3 +20,24 @@ export const zkPhrases = [
     "zk Degen 💻",
     "Circuit Architect 🏗️",
 ]
+// server/utils/zkPhrases.js
+// export const zkPhrases = [
+//     "Valid Plonk ✅",
+//     "Noir Ninja 🥷",
+//     "zk-Proven 🧠",
+//     "Privacy Maximalist 🔐",
+//     "Honk if you Plonk 🦆",
+//     "Hush Mode: ON",
+//     "Proofs > Promises",
+//     "Plonked & Proud",
+//     "Zero Knowledge, Full Swagger",
+//     "Keep it Private",
+//     "No Witness, All Confidence",
+//     "Seal the Block",
+//     "Proven. Not Said.",
+//     "Silence is the New Security",
+//     "Honk for Honesty",
+//     "Verified by Plonk",
+//     "Shield Mode Engaged"
+//     // add more as you want
+// ];
